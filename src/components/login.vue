@@ -1,51 +1,68 @@
 <script setup>
+import axios from 'axios';
 import { reactive, watch } from 'vue';
 import { useToast } from 'vue-toastification';
+import { backendLocation } from './appData';
+import { useRouter } from 'vue-router';
+import { setUser } from './userStore';
 
 const validData = reactive({ value: false });
 const isLoading = reactive({ value: false });
 const toast = useToast()
+const router = useRouter();
 
 const formData = reactive({
-  email: "",
-  password: ""
+    email: "",
+    password: ""
 });
 
 function changeEmailValue(e) {
-  formData.email = e.target.value;
+    formData.email = e.target.value;
 }
 
 function changePasswordValue(e) {
-  formData.password = e.target.value;
+    formData.password = e.target.value;
 }
 
 watch(formData, (newValue) => {
-  validData.value = !!(newValue.email && newValue.password);
+    validData.value = !!(newValue.email && newValue.password);
 }, { deep: true });
 
-function loginUser() {
-  if(validData.value){
+async function loginUser() {
+    if (validData.value) {
+        const response = await axios.post(`${backendLocation}/get_user`, formData)
+        console.log(response)
+        if (response?.data?.success) {
+            // do soemthing
+            const user = response?.data?.user;
+            setUser(user)
 
-  }else{
-    toast.error("Please fill up all forms")
-  }
+            router.push({
+                path: "/todoHome",
+            
+            })
+
+        } else {
+            toast.error(response?.data?.message || "Something went wrong")
+        }
+
+    } else {
+        toast.error("Please fill up all forms")
+    }
 }
 </script>
 
 <template>
-  <div class="signUpContainer">
-    <h1 class="signUpHead">Todo List Login</h1>
-    <input @input="changeEmailValue" class="signUpInput" placeholder="Enter Email" />
-    <input @input="changePasswordValue" class="signUpInput" placeholder="Enter Password" />
-    
-    <button 
-      :class="validData.value ? 'activeSignUpBtn' : 'disabledSignUpBtn'" 
-      @click="loginUser"
-    >
-      <span v-if="isLoading.value" class="spinner"></span>
-      <span v-else>Login</span>
-    </button>
-  </div>
+    <div class="signUpContainer">
+        <h1 class="signUpHead">Todo List Login</h1>
+        <input @input="changeEmailValue" class="signUpInput" placeholder="Enter Email" />
+        <input @input="changePasswordValue" class="signUpInput" placeholder="Enter Password" />
+
+        <button :class="validData.value ? 'activeSignUpBtn' : 'disabledSignUpBtn'" @click="loginUser">
+            <span v-if="isLoading.value" class="spinner"></span>
+            <span v-else>Login</span>
+        </button>
+    </div>
 </template>
 
 <style>

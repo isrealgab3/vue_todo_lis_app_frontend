@@ -2,6 +2,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import SignUp from "../components/signUp.vue";
 import Login from "../components/login.vue";
+import todoListHome from "../components/todoListHome.vue";
 
 const routes = [
   {
@@ -14,6 +15,11 @@ const routes = [
     name: "login",
     component: Login,
   },
+   {
+    path: "/todoHome",
+    name: "todoHome",
+    component: todoListHome,
+  }
 ];
 
 export const router = createRouter({
